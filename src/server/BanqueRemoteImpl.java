@@ -29,11 +29,12 @@ public class BanqueRemoteImpl extends UnicastRemoteObject implements BanqueRemot
     private static final long serialVersionUID = 1L;
 
     // Règles simples et modifiables de crédit bancaire
-    public static final double SEUIL_SALAIRE_MIN = 30000.0; // DZD
-    public static final int AGE_MINIMUM = 19;                // Ans
-    public static final int AGE_MAXIMUM_FIN_CREDIT = 65;     // Ans
-    public static final double RATIO_MAX_SALAIRE = 0.30;     // Maximum 30% du salaire mensuel
+    public static final double SEUIL_SALAIRE_MIN = 30000.0; // DZD minimum pour prétendre à un crédit
+    public static final int AGE_MINIMUM = 19;                // Ans minimum (majorité légale d'emprunt)
+    public static final int AGE_MAXIMUM_FIN_CREDIT = 65;     // Ans maximum (âge de départ à la retraite)
+    public static final double RATIO_MAX_SALAIRE = 0.30;     // Maximum 30% du salaire mensuel (anti-surendettement)
     public static final double TAUX_INTERET_ANNUEL = 5.0;    // 5% d'intérêt annuel simple
+    public static final double PLAFOND_CREDIT_MAX = 5000000.0; // Plafond maximal de 5 000 000 DZD pour particulier
 
     private final ClientDAO clientDAO;
     private final CompteDAO compteDAO;
@@ -383,26 +384,35 @@ public class BanqueRemoteImpl extends UnicastRemoteObject implements BanqueRemot
 
         // 1. Validation de base du montant
         if (montantDemande <= 0) {
-            return ResultatCredit.refuser("Le montant demandé doit être supérieur à zéro.");
+            return ResultatCredit.refuser("Demande refusée : Le montant demandé doit être strictement supérieur à zéro.");
+        }
+
+        if (montantDemande > PLAFOND_CREDIT_MAX) {
+            String motif = "Demande refusée : Le montant demandé (" + String.format("%,.2f DZD", montantDemande) + 
+                           ") dépasse le plafond maximum de crédit aux particuliers fixé à " + String.format("%,.2f DZD", PLAFOND_CREDIT_MAX) + ".";
+            creditDAO.enregistrerCredit(new Credit(0, idClient, montantDemande, 0, 0, TAUX_INTERET_ANNUEL, "REFUSE", motif, null));
+            return ResultatCredit.refuser(motif);
         }
 
         // 2. Condition sur l'âge minimum
         if (age < AGE_MINIMUM) {
-            String motif = "Demande refusée : L'âge minimum requis pour un crédit est de " + AGE_MINIMUM + " ans (Votre âge : " + age + " ans).";
+            String motif = "Demande refusée : L'âge du demandeur (" + age + " ans) est inférieur à l'âge minimum d'éligibilité fixé à " + AGE_MINIMUM + " ans.";
             creditDAO.enregistrerCredit(new Credit(0, idClient, montantDemande, 0, 0, TAUX_INTERET_ANNUEL, "REFUSE", motif, null));
             return ResultatCredit.refuser(motif);
         }
 
-        // 3. Condition sur l'âge maximum
+        // 3. Condition sur l'âge maximum (ex: demandeur âgé de 80 ans)
         if (age >= AGE_MAXIMUM_FIN_CREDIT) {
-            String motif = "Demande refusée : L'âge maximum admissible est de " + AGE_MAXIMUM_FIN_CREDIT + " ans.";
+            String motif = "Demande refusée : L'âge du demandeur (" + age + " ans) dépasse l'âge limite légal d'octroi de crédit fixé à " + 
+                           AGE_MAXIMUM_FIN_CREDIT + " ans (âge de départ à la retraite).";
             creditDAO.enregistrerCredit(new Credit(0, idClient, montantDemande, 0, 0, TAUX_INTERET_ANNUEL, "REFUSE", motif, null));
             return ResultatCredit.refuser(motif);
         }
 
-        // 4. Condition sur le salaire minimum
+        // 4. Condition sur le salaire minimum (ex: salaire de 20 000 DZD insuffisant)
         if (salaire < SEUIL_SALAIRE_MIN) {
-            String motif = "Demande refusée : Le salaire mensuel minimum requis est de " + String.format("%.2f", SEUIL_SALAIRE_MIN) + " DZD (Votre salaire : " + String.format("%.2f", salaire) + " DZD).";
+            String motif = "Demande refusée : Le salaire mensuel déclaré (" + String.format("%,.2f DZD", salaire) + 
+                           ") est inférieur au seuil minimum de solvabilité bancaire fixé à " + String.format("%,.2f DZD", SEUIL_SALAIRE_MIN) + ".";
             creditDAO.enregistrerCredit(new Credit(0, idClient, montantDemande, 0, 0, TAUX_INTERET_ANNUEL, "REFUSE", motif, null));
             return ResultatCredit.refuser(motif);
         }

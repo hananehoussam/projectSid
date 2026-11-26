@@ -49,7 +49,7 @@ public class CreditPanel extends JPanel {
         // 1. Haut : Formulaire de demande à gauche + Résultat à droite
         JPanel pnlHaut = new JPanel(new GridLayout(1, 2, 20, 0));
         pnlHaut.setBackground(UIUtils.COLOR_BG_LIGHT);
-        pnlHaut.setPreferredSize(new Dimension(0, 310));
+        pnlHaut.setPreferredSize(new Dimension(0, 340));
 
         // --- FORMULAIRE ---
         JPanel cardForm = UIUtils.creerCardPanel();
@@ -71,6 +71,48 @@ public class CreditPanel extends JPanel {
         tfMontantCredit = UIUtils.creerTextField(10);
         tfMontantCredit.setText("200000.00");
 
+        // Boutons de scénarios de test pour la soutenance (Accord / Refus Âge / Refus Salaire / Refus Ratio)
+        JPanel pnlScenarios = new JPanel(new GridLayout(1, 4, 6, 0));
+        pnlScenarios.setOpaque(false);
+        pnlScenarios.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+
+        JButton btnCasValide = UIUtils.creerBouton("Accordé (22 ans)", new Color(220, 252, 231), UIUtils.COLOR_SUCCESS);
+        btnCasValide.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        btnCasValide.addActionListener(e -> {
+            tfAge.setText("22");
+            tfSalaire.setText("75000.00");
+            tfMontantCredit.setText("200000.00");
+        });
+
+        JButton btnCasAgeRefus = UIUtils.creerBouton("Refus Âge (80 ans)", new Color(254, 226, 226), UIUtils.COLOR_DANGER);
+        btnCasAgeRefus.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        btnCasAgeRefus.addActionListener(e -> {
+            tfAge.setText("80");
+            tfSalaire.setText("75000.00");
+            tfMontantCredit.setText("200000.00");
+        });
+
+        JButton btnCasSalaireRefus = UIUtils.creerBouton("Refus Salaire (<30k)", new Color(254, 226, 226), UIUtils.COLOR_DANGER);
+        btnCasSalaireRefus.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        btnCasSalaireRefus.addActionListener(e -> {
+            tfAge.setText("35");
+            tfSalaire.setText("20000.00");
+            tfMontantCredit.setText("100000.00");
+        });
+
+        JButton btnCasRatioRefus = UIUtils.creerBouton("Refus Endettement", new Color(254, 226, 226), UIUtils.COLOR_DANGER);
+        btnCasRatioRefus.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        btnCasRatioRefus.addActionListener(e -> {
+            tfAge.setText("25");
+            tfSalaire.setText("45000.00");
+            tfMontantCredit.setText("2000000.00");
+        });
+
+        pnlScenarios.add(btnCasValide);
+        pnlScenarios.add(btnCasAgeRefus);
+        pnlScenarios.add(btnCasSalaireRefus);
+        pnlScenarios.add(btnCasRatioRefus);
+
         JButton btnEvaluer = UIUtils.creerBouton("Évaluer & Simuler la Demande", UIUtils.COLOR_PRIMARY, UIUtils.COLOR_WHITE);
         btnEvaluer.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         btnEvaluer.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -79,14 +121,16 @@ public class CreditPanel extends JPanel {
         cardForm.add(lblTitreForm);
         cardForm.add(Box.createVerticalStrut(3));
         cardForm.add(lblRegleInfo);
-        cardForm.add(Box.createVerticalStrut(15));
+        cardForm.add(Box.createVerticalStrut(12));
 
         cardForm.add(creerLigneForm("Âge du demandeur (ans) :", tfAge));
-        cardForm.add(Box.createVerticalStrut(8));
+        cardForm.add(Box.createVerticalStrut(6));
         cardForm.add(creerLigneForm("Salaire mensuel (DZD) :", tfSalaire));
-        cardForm.add(Box.createVerticalStrut(8));
+        cardForm.add(Box.createVerticalStrut(6));
         cardForm.add(creerLigneForm("Montant du crédit (DZD) :", tfMontantCredit));
-        cardForm.add(Box.createVerticalStrut(15));
+        cardForm.add(Box.createVerticalStrut(10));
+        cardForm.add(pnlScenarios);
+        cardForm.add(Box.createVerticalStrut(10));
         cardForm.add(btnEvaluer);
 
         // --- DÉCISION & CONDITIONS ---
