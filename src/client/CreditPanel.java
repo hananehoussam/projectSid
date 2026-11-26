@@ -49,24 +49,35 @@ public class CreditPanel extends JPanel {
         // 1. Haut : Formulaire de demande à gauche + Résultat à droite
         JPanel pnlHaut = new JPanel(new GridLayout(1, 2, 20, 0));
         pnlHaut.setBackground(UIUtils.COLOR_BG_LIGHT);
-        pnlHaut.setPreferredSize(new Dimension(0, 340));
+        pnlHaut.setPreferredSize(new Dimension(0, 360));
 
         // --- FORMULAIRE ---
         JPanel cardForm = UIUtils.creerCardPanel();
         cardForm.setLayout(new BoxLayout(cardForm, BoxLayout.Y_AXIS));
 
+        JPanel pnlFormHeader = new JPanel(new BorderLayout());
+        pnlFormHeader.setOpaque(false);
+
         JLabel lblTitreForm = new JLabel("Demande de Crédit Bancaire");
         lblTitreForm.setFont(UIUtils.FONT_TITLE);
         lblTitreForm.setForeground(UIUtils.COLOR_NAVY_DARK);
-        lblTitreForm.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel lblRegleInfo = new JLabel("Condition impérative : Échéance mensuelle <= 30% du salaire");
+        JLabel lblBadgeAuto = new JLabel("✓ Profil auto-chargé");
+        lblBadgeAuto.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        lblBadgeAuto.setOpaque(true);
+        lblBadgeAuto.setBackground(new Color(220, 252, 231));
+        lblBadgeAuto.setForeground(UIUtils.COLOR_SUCCESS);
+        lblBadgeAuto.setBorder(new EmptyBorder(3, 8, 3, 8));
+
+        pnlFormHeader.add(lblTitreForm, BorderLayout.WEST);
+        pnlFormHeader.add(lblBadgeAuto, BorderLayout.EAST);
+
+        JLabel lblRegleInfo = new JLabel("Âge et salaire récupérés automatiquement • Mensualité max <= 30% du salaire");
         lblRegleInfo.setFont(UIUtils.FONT_SMALL);
         lblRegleInfo.setForeground(UIUtils.COLOR_PRIMARY);
         lblRegleInfo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         tfAge = UIUtils.creerTextField(5);
-        tfAge.setText("22"); // Âge de Bensalm Hanane
         tfSalaire = UIUtils.creerTextField(10);
         tfMontantCredit = UIUtils.creerTextField(10);
         tfMontantCredit.setText("200000.00");
@@ -76,11 +87,17 @@ public class CreditPanel extends JPanel {
         pnlScenarios.setOpaque(false);
         pnlScenarios.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
 
-        JButton btnCasValide = UIUtils.creerBouton("Accordé (22 ans)", new Color(220, 252, 231), UIUtils.COLOR_SUCCESS);
+        JButton btnCasValide = UIUtils.creerBouton("Mon Profil (Auto)", new Color(220, 252, 231), UIUtils.COLOR_SUCCESS);
         btnCasValide.setFont(new Font("Segoe UI", Font.BOLD, 10));
         btnCasValide.addActionListener(e -> {
-            tfAge.setText("22");
-            tfSalaire.setText("75000.00");
+            Client c = BanqueClientApp.getClientConnecte();
+            if (c != null) {
+                tfAge.setText(String.valueOf(c.getAge()));
+                tfSalaire.setText(String.format(java.util.Locale.US, "%.2f", c.getSalaire()));
+            } else {
+                tfAge.setText("22");
+                tfSalaire.setText("75000.00");
+            }
             tfMontantCredit.setText("200000.00");
         });
 
@@ -118,16 +135,16 @@ public class CreditPanel extends JPanel {
         btnEvaluer.setAlignmentX(Component.LEFT_ALIGNMENT);
         btnEvaluer.addActionListener(e -> evaluerDemandeCredit());
 
-        cardForm.add(lblTitreForm);
+        cardForm.add(pnlFormHeader);
         cardForm.add(Box.createVerticalStrut(3));
         cardForm.add(lblRegleInfo);
         cardForm.add(Box.createVerticalStrut(12));
 
-        cardForm.add(creerLigneForm("Âge du demandeur (ans) :", tfAge));
+        cardForm.add(creerLigneForm("Âge du titulaire (ans) :", tfAge));
         cardForm.add(Box.createVerticalStrut(6));
         cardForm.add(creerLigneForm("Salaire mensuel (DZD) :", tfSalaire));
         cardForm.add(Box.createVerticalStrut(6));
-        cardForm.add(creerLigneForm("Montant du crédit (DZD) :", tfMontantCredit));
+        cardForm.add(creerLigneForm("Montant du crédit souhaité :", tfMontantCredit));
         cardForm.add(Box.createVerticalStrut(10));
         cardForm.add(pnlScenarios);
         cardForm.add(Box.createVerticalStrut(10));
@@ -363,8 +380,8 @@ public class CreditPanel extends JPanel {
     public void rafraichir() {
         Client client = BanqueClientApp.getClientConnecte();
         if (client != null) {
-            if (tfAge.getText().isEmpty()) tfAge.setText(String.valueOf(client.getAge()));
-            if (tfSalaire.getText().isEmpty()) tfSalaire.setText(String.format("%.2f", client.getSalaire()));
+            tfAge.setText(String.valueOf(client.getAge()));
+            tfSalaire.setText(String.format(java.util.Locale.US, "%.2f", client.getSalaire()));
         }
         rafraichirHistorique();
     }
