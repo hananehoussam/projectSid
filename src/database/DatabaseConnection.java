@@ -115,7 +115,9 @@ public class DatabaseConnection {
                             "('EUR', 'DZD', 146.50), " +
                             "('USD', 'DZD', 134.80), " +
                             "('DZD', 'EUR', 0.00682), " +
-                            "('DZD', 'USD', 0.00741);");
+                            "('DZD', 'USD', 0.00741), " +
+                            "('EUR', 'USD', 1.0868), " +
+                            "('USD', 'EUR', 0.9201);");
                 }
 
                 // Insérer le compte de test pour BENSALM HANANE (Âge = 22)

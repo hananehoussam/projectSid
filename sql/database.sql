@@ -106,7 +106,9 @@ INSERT OR IGNORE INTO taux_change (devise_source, devise_cible, taux) VALUES
 ('EUR', 'DZD', 146.50),
 ('USD', 'DZD', 134.80),
 ('DZD', 'EUR', 0.00682),
-('DZD', 'USD', 0.00741);
+('DZD', 'USD', 0.00741),
+('EUR', 'USD', 1.0868),
+('USD', 'EUR', 0.9201);
 
 -- Exemple de crédit accordé
 INSERT OR IGNORE INTO credits (id_client, montant_demande, duree_mois, mensualite, taux_interet, statut, motif) VALUES

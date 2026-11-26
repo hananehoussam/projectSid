@@ -56,6 +56,8 @@ public class TauxChangeDAO {
         if ("USD".equalsIgnoreCase(deviseSource) && "DZD".equalsIgnoreCase(deviseCible)) return 134.80;
         if ("DZD".equalsIgnoreCase(deviseSource) && "EUR".equalsIgnoreCase(deviseCible)) return 1.0 / 146.50;
         if ("DZD".equalsIgnoreCase(deviseSource) && "USD".equalsIgnoreCase(deviseCible)) return 1.0 / 134.80;
+        if ("EUR".equalsIgnoreCase(deviseSource) && "USD".equalsIgnoreCase(deviseCible)) return 146.50 / 134.80;
+        if ("USD".equalsIgnoreCase(deviseSource) && "EUR".equalsIgnoreCase(deviseCible)) return 134.80 / 146.50;
         return 1.0;
     }
 }

@@ -123,12 +123,29 @@ public class VirementPanel extends JPanel {
     }
 
     private void validerVirement() {
-        String ripDest = tfRipDestinataire.getText().trim();
-        String montantStr = tfMontant.getText().trim();
+        String ripDest = tfRipDestinataire.getText().replaceAll("[\\s-]+", "").trim();
+        String montantStr = tfMontant.getText().trim().replace(',', '.');
         String motif = tfMotif.getText().trim();
 
         if (ripDest.isEmpty() || montantStr.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Veuillez renseigner le RIP destinataire et le montant.", "Champs requis", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Compte compte = BanqueClientApp.getCompteClient();
+        BanqueRemote service = BanqueClientApp.getServiceBancaire();
+
+        if (compte == null || service == null) {
+            JOptionPane.showMessageDialog(this, "Service TrustPay indisponible.", "Erreur RMI", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // Vérification : Interdiction formelle de virer vers son propre compte
+        if (ripDest.equals(compte.getNumeroCompte().replaceAll("[\\s-]+", ""))) {
+            JOptionPane.showMessageDialog(this, 
+                    "Opération impossible : vous ne pouvez pas effectuer un virement vers votre propre compte bancaire.", 
+                    "Opération non autorisée", 
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -141,14 +158,6 @@ public class VirementPanel extends JPanel {
             }
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Veuillez entrer une valeur numérique valide.", "Erreur format", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        Compte compte = BanqueClientApp.getCompteClient();
-        BanqueRemote service = BanqueClientApp.getServiceBancaire();
-
-        if (compte == null || service == null) {
-            JOptionPane.showMessageDialog(this, "Service TrustPay indisponible.", "Erreur RMI", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -188,8 +197,7 @@ public class VirementPanel extends JPanel {
 
                 tfMontant.setText("");
                 tfMotif.setText("");
-                BanqueClientApp.rafraichirSession();
-                rafraichir();
+                BanqueClientApp.rafraichirToutesLesVues();
             }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this,

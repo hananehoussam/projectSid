@@ -151,7 +151,7 @@ public class ExchangeRatesPanel extends JPanel {
     }
 
     private void calculerConversion() {
-        String montantStr = tfMontantSource.getText().trim();
+        String montantStr = tfMontantSource.getText().trim().replace(',', '.');
         String src = (String) cbSource.getSelectedItem();
         String dst = (String) cbCible.getSelectedItem();
 
@@ -161,13 +161,17 @@ public class ExchangeRatesPanel extends JPanel {
 
         try {
             double montant = Double.parseDouble(montantStr);
+            if (montant <= 0) {
+                JOptionPane.showMessageDialog(this, "Le montant doit être supérieur à zéro.", "Montant Invalide", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             BanqueRemote service = BanqueClientApp.getServiceBancaire();
             if (service != null) {
                 double converti = service.convertirDevise(montant, src, dst);
                 lblResultatConversion.setText(String.format("%,.2f %s = %,.2f %s", montant, src, converti, dst));
             }
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Montant invalide.", "Erreur", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Veuillez entrer une valeur numérique valide.", "Format Invalide", JOptionPane.ERROR_MESSAGE);
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Erreur lors du calcul : " + ex.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
         }

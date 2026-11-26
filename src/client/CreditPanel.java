@@ -261,8 +261,8 @@ public class CreditPanel extends JPanel {
 
         try {
             int age = Integer.parseInt(tfAge.getText().trim());
-            double salaire = Double.parseDouble(tfSalaire.getText().trim());
-            double montant = Double.parseDouble(tfMontantCredit.getText().trim());
+            double salaire = Double.parseDouble(tfSalaire.getText().trim().replace(',', '.'));
+            double montant = Double.parseDouble(tfMontantCredit.getText().trim().replace(',', '.'));
 
             if (montant <= 0) {
                 JOptionPane.showMessageDialog(this, "Le montant demandé doit être supérieur à zéro.", "Erreur", JOptionPane.WARNING_MESSAGE);

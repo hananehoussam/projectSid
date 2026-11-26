@@ -44,14 +44,15 @@ public class ClientDAO {
     }
 
     /**
-     * Recherche un client par son adresse email.
+     * Recherche un client par son adresse email (insensible à la casse).
      */
     public Client trouverParEmail(String email) throws SQLException {
-        String sql = "SELECT * FROM clients WHERE email = ?";
+        if (email == null) return null;
+        String sql = "SELECT * FROM clients WHERE LOWER(email) = LOWER(?)";
         Connection conn = DatabaseConnection.getConnection();
 
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, email);
+            pstmt.setString(1, email.trim());
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
                     return mapperClient(rs);
@@ -80,14 +81,15 @@ public class ClientDAO {
     }
 
     /**
-     * Vérifie si un email est déjà enregistré dans la base.
+     * Vérifie si un email est déjà enregistré dans la base (insensible à la casse).
      */
     public boolean emailExiste(String email) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM clients WHERE email = ?";
+        if (email == null) return false;
+        String sql = "SELECT COUNT(*) FROM clients WHERE LOWER(email) = LOWER(?)";
         Connection conn = DatabaseConnection.getConnection();
 
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, email);
+            pstmt.setString(1, email.trim());
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
                     return rs.getInt(1) > 0;

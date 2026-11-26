@@ -223,7 +223,7 @@ public class RetraitPanel extends JPanel {
      * Calcule automatiquement le solde restant et alerte immédiatement si le solde est insuffisant.
      */
     private void actualiserNouveauSoldeEstime() {
-        String saisie = tfMontant.getText().trim();
+        String saisie = tfMontant.getText().trim().replace(',', '.');
         if (saisie.isEmpty()) {
             lblNouveauSoldeVal.setText(String.format("%,.2f DZD", soldeActuelNumerique));
             lblNouveauSoldeVal.setForeground(UIUtils.COLOR_NAVY_DARK);
@@ -262,7 +262,7 @@ public class RetraitPanel extends JPanel {
     }
 
     private void validerRetrait() {
-        String montantStr = tfMontant.getText().trim();
+        String montantStr = tfMontant.getText().trim().replace(',', '.');
         String mode = (String) cbModeRetrait.getSelectedItem();
         String motif = tfMotif.getText().trim();
 
@@ -338,8 +338,7 @@ public class RetraitPanel extends JPanel {
                         JOptionPane.INFORMATION_MESSAGE);
 
                 tfMontant.setText("");
-                BanqueClientApp.rafraichirSession();
-                rafraichir();
+                BanqueClientApp.rafraichirToutesLesVues();
             }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Échec du retrait : " + e.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);

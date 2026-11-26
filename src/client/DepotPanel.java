@@ -223,7 +223,7 @@ public class DepotPanel extends JPanel {
      * Calcule automatiquement et instantanément le nouveau solde estimé.
      */
     private void actualiserNouveauSoldeEstime() {
-        String saisie = tfMontant.getText().trim();
+        String saisie = tfMontant.getText().trim().replace(',', '.');
         if (saisie.isEmpty()) {
             lblNouveauSoldeVal.setText(String.format("%,.2f DZD", soldeActuelNumerique));
             lblVariationSolde.setText("(En attente de saisie du montant)");
@@ -251,7 +251,7 @@ public class DepotPanel extends JPanel {
     }
 
     private void validerDepot() {
-        String montantStr = tfMontant.getText().trim();
+        String montantStr = tfMontant.getText().trim().replace(',', '.');
         String mode = (String) cbModeDepot.getSelectedItem();
         String motif = tfMotif.getText().trim();
 
@@ -314,8 +314,7 @@ public class DepotPanel extends JPanel {
                         JOptionPane.INFORMATION_MESSAGE);
 
                 tfMontant.setText("");
-                BanqueClientApp.rafraichirSession();
-                rafraichir();
+                BanqueClientApp.rafraichirToutesLesVues();
             }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Échec du dépôt : " + e.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);

@@ -109,6 +109,17 @@ public class BanqueClientApp {
     }
 
     /**
+     * Rafraîchit les données du compte et du client depuis le serveur RMI,
+     * et synchronise instantanément toutes les vues de l'application.
+     */
+    public static void rafraichirToutesLesVues() {
+        rafraichirSession();
+        if (mainFrame != null && mainFrame.getContentPane() instanceof MainDashboardView) {
+            ((MainDashboardView) mainFrame.getContentPane()).rafraichirToutesLesVues();
+        }
+    }
+
+    /**
      * Rafraîchit les données du compte et du client depuis le serveur RMI.
      */
     public static void rafraichirSession() {
