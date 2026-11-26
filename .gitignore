@@ -1,0 +1,14 @@
+# Compiled binaries
+bin/
+*.class
+
+# IDE & Editor files
+.idea/
+.vscode/
+*.iml
+.devflow-pins/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
