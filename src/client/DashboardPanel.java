@@ -76,11 +76,11 @@ public class DashboardPanel extends JPanel {
         );
         lblSolde = (JLabel) ((JPanel) cardSolde.getComponent(0)).getComponent(2);
 
-        // Carte 3 : Capacité mensuelle crédit (30% du salaire)
+        // Carte 3 : Capacité mensuelle d'emprunt
         JPanel cardCredit = UIUtils.creerStatCard(
-                "Capacité de Crédit (Max 30%)",
+                "Capacité d'Emprunt",
                 String.format("%,.2f DZD/m", capaciteMensuelle),
-                "Plafond d'endettement mensuel",
+                "Mensualité maximale conseillée",
                 new Color(139, 92, 246)
         );
         lblCapaciteCredit = (JLabel) ((JPanel) cardCredit.getComponent(0)).getComponent(2);
@@ -109,24 +109,11 @@ public class DashboardPanel extends JPanel {
         JButton btnCredit = UIUtils.creerBouton("Simuler Crédit", UIUtils.COLOR_NAVY_DARK, UIUtils.COLOR_WHITE);
         btnCredit.addActionListener(e -> parentView.naviguerVers(8));
 
-        JButton btnNouveauCompte = UIUtils.creerBouton("+ Nouveau Compte", new Color(14, 165, 233), UIUtils.COLOR_WHITE);
-        btnNouveauCompte.addActionListener(e -> {
-            int reponse = JOptionPane.showConfirmDialog(this,
-                    "Souhaitez-vous ouvrir le formulaire d'inscription pour créer un nouveau compte ?",
-                    "Création d'un Nouveau Compte",
-                    JOptionPane.YES_NO_OPTION,
-                    JOptionPane.QUESTION_MESSAGE);
-            if (reponse == JOptionPane.YES_OPTION) {
-                BanqueClientApp.afficherVueInscription();
-            }
-        });
-
         pnlActions.add(lblActionsTitre);
         pnlActions.add(btnVirement);
         pnlActions.add(btnDepot);
         pnlActions.add(btnRetrait);
         pnlActions.add(btnCredit);
-        pnlActions.add(btnNouveauCompte);
 
         // 4. Dernières opérations
         JPanel pnlRecent = UIUtils.creerCardPanel();

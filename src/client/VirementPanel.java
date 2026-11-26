@@ -63,12 +63,10 @@ public class VirementPanel extends JPanel {
         tfRipDestinataire.setFont(UIUtils.FONT_RIP);
         tfRipDestinataire.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         tfRipDestinataire.setAlignmentX(Component.LEFT_ALIGNMENT);
-        tfRipDestinataire.setText("00799999002024000292"); // RIP de Kaddour Sarah pour test immédiat
 
         tfMontant = UIUtils.creerTextField(15);
         tfMontant.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         tfMontant.setAlignmentX(Component.LEFT_ALIGNMENT);
-        tfMontant.setText("3000.00");
 
         tfMotif = UIUtils.creerTextField(20);
         tfMotif.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));

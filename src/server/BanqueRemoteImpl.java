@@ -384,34 +384,34 @@ public class BanqueRemoteImpl extends UnicastRemoteObject implements BanqueRemot
 
         // 1. Validation de base du montant
         if (montantDemande <= 0) {
-            return ResultatCredit.refuser("Demande refusée : Le montant demandé doit être strictement supérieur à zéro.");
+            return ResultatCredit.refuser("Le montant demandé doit être strictement supérieur à zéro.");
         }
 
         if (montantDemande > PLAFOND_CREDIT_MAX) {
-            String motif = "Demande refusée : Le montant demandé (" + String.format("%,.2f DZD", montantDemande) + 
-                           ") dépasse le plafond maximum de crédit aux particuliers fixé à " + String.format("%,.2f DZD", PLAFOND_CREDIT_MAX) + ".";
+            String motif = "Le montant demandé (" + String.format("%,.2f DZD", montantDemande) + 
+                           ") excède le plafond maximum de crédit aux particuliers fixé à " + String.format("%,.2f DZD", PLAFOND_CREDIT_MAX) + ".";
             creditDAO.enregistrerCredit(new Credit(0, idClient, montantDemande, 0, 0, TAUX_INTERET_ANNUEL, "REFUSE", motif, null));
             return ResultatCredit.refuser(motif);
         }
 
         // 2. Condition sur l'âge minimum
         if (age < AGE_MINIMUM) {
-            String motif = "Demande refusée : L'âge du demandeur (" + age + " ans) est inférieur à l'âge minimum d'éligibilité fixé à " + AGE_MINIMUM + " ans.";
+            String motif = "L'âge du demandeur (" + age + " ans) est inférieur à la limite d'âge légale fixée à " + AGE_MINIMUM + " ans.";
             creditDAO.enregistrerCredit(new Credit(0, idClient, montantDemande, 0, 0, TAUX_INTERET_ANNUEL, "REFUSE", motif, null));
             return ResultatCredit.refuser(motif);
         }
 
-        // 3. Condition sur l'âge maximum (ex: demandeur âgé de 80 ans)
+        // 3. Condition sur l'âge maximum
         if (age >= AGE_MAXIMUM_FIN_CREDIT) {
-            String motif = "Demande refusée : L'âge du demandeur (" + age + " ans) dépasse l'âge limite légal d'octroi de crédit fixé à " + 
-                           AGE_MAXIMUM_FIN_CREDIT + " ans (âge de départ à la retraite).";
+            String motif = "L'âge du demandeur (" + age + " ans) excède la limite d'âge d'octroi de crédit aux particuliers fixée à " + 
+                           AGE_MAXIMUM_FIN_CREDIT + " ans.";
             creditDAO.enregistrerCredit(new Credit(0, idClient, montantDemande, 0, 0, TAUX_INTERET_ANNUEL, "REFUSE", motif, null));
             return ResultatCredit.refuser(motif);
         }
 
-        // 4. Condition sur le salaire minimum (ex: salaire de 20 000 DZD insuffisant)
+        // 4. Condition sur le salaire minimum
         if (salaire < SEUIL_SALAIRE_MIN) {
-            String motif = "Demande refusée : Le salaire mensuel déclaré (" + String.format("%,.2f DZD", salaire) + 
+            String motif = "Le revenu mensuel déclaré (" + String.format("%,.2f DZD", salaire) + 
                            ") est inférieur au seuil minimum de solvabilité bancaire fixé à " + String.format("%,.2f DZD", SEUIL_SALAIRE_MIN) + ".";
             creditDAO.enregistrerCredit(new Credit(0, idClient, montantDemande, 0, 0, TAUX_INTERET_ANNUEL, "REFUSE", motif, null));
             return ResultatCredit.refuser(motif);
@@ -456,9 +456,8 @@ public class BanqueRemoteImpl extends UnicastRemoteObject implements BanqueRemot
             double interetMin = montantDemande * (TAUX_INTERET_ANNUEL / 100.0) * dureeMaxAnnees;
             double mensualiteMinimale = (montantDemande + interetMin) / dureeMaxAutoriseeMois;
 
-            String motif = "Demande refusée : Capacité de remboursement insuffisante. " +
-                    "La mensualité minimale possible (" + String.format("%.2f", mensualiteMinimale) + " DZD sur " + dureeMaxAutoriseeMois + " mois) " +
-                    "dépasse le plafond autorisé de 30% de votre salaire (" + String.format("%.2f", mensualiteMaxAutorisee) + " DZD/mois).";
+            String motif = "Capacité d'endettement insuffisante : La mensualité minimale (" + String.format("%.2f", mensualiteMinimale) + " DZD/mois) " +
+                    "excède la limite légale autorisée de 30% de vos revenus mensuels.";
 
             creditDAO.enregistrerCredit(new Credit(0, idClient, montantDemande, dureeMaxAutoriseeMois, mensualiteMinimale, TAUX_INTERET_ANNUEL, "REFUSE", motif, null));
             return ResultatCredit.refuser(motif);
@@ -466,7 +465,7 @@ public class BanqueRemoteImpl extends UnicastRemoteObject implements BanqueRemot
 
         // Cas d'ACCEPTATION : Calcul du tableau d'amortissement détaillé
         double ratioReel = (mensualiteCalculee / salaire) * 100.0;
-        String motifAcceptation = "Dossier approuvé : Mensualité conforme respectant la limite de 30% du salaire.";
+        String motifAcceptation = "Dossier éligible et approuvé avec succès sur un échéancier de " + dureeChoisie + " mois.";
 
         // Génération du tableau d'amortissement
         List<EcheanceAmortissement> amortissements = new ArrayList<>();

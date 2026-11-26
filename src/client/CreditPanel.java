@@ -15,23 +15,27 @@ import java.util.List;
 
 /**
  * Vue Swing de Demande de Crédit Bancaire et Tableau d'Amortissement.
- * Page N° 9 du menu latéral.
- * - Formulaire : Âge, Salaire, Montant du crédit demandé.
- * - Règle stricte : Mensualité <= 30% du salaire mensuel.
- * - Affichage de la décision (Accordé / Refusé avec motif).
- * - Affichage du tableau d'amortissement complet (Échéances, mensualités, capital, intérêts, solde restant).
+ * Interface professionnelle de type simulateur bancaire en ligne :
+ * - Informations certifiées de l'emprunteur (nom, âge, salaire) chargées automatiquement.
+ * - Saisie du montant souhaité et de l'objet du prêt.
+ * - Traitement et règles prudentielles exécutés en arrière-plan par le serveur RMI.
+ * - Affichage de la décision et de l'échéancier d'amortissement complet.
  */
 public class CreditPanel extends JPanel {
 
-    private final JTextField tfAge;
-    private final JTextField tfSalaire;
+    // Profil demandeur certifié (chargé automatiquement)
+    private final JLabel lblDemandeurNom;
+    private final JLabel lblDemandeurDetails;
+
+    // Champs de saisie
     private final JTextField tfMontantCredit;
+    private final JComboBox<String> cbObjetCredit;
 
     // Panneau de décision
     private final JLabel lblStatutBadge;
     private final JLabel lblDetailDuree;
     private final JLabel lblDetailMensualite;
-    private final JLabel lblDetailRatio;
+    private final JLabel lblDetailTaux;
     private final JLabel lblDetailTotal;
     private final JTextArea taMotif;
 
@@ -46,120 +50,91 @@ public class CreditPanel extends JPanel {
         setBackground(UIUtils.COLOR_BG_LIGHT);
         setBorder(new EmptyBorder(20, 25, 20, 25));
 
-        // 1. Haut : Formulaire de demande à gauche + Résultat à droite
+        // 1. Haut : Formulaire de simulation à gauche + Décision à droite
         JPanel pnlHaut = new JPanel(new GridLayout(1, 2, 20, 0));
         pnlHaut.setBackground(UIUtils.COLOR_BG_LIGHT);
-        pnlHaut.setPreferredSize(new Dimension(0, 360));
+        pnlHaut.setPreferredSize(new Dimension(0, 310));
 
-        // --- FORMULAIRE ---
+        // --- CARTE GAUCHE : FORMULAIRE DE SIMULATION ---
         JPanel cardForm = UIUtils.creerCardPanel();
         cardForm.setLayout(new BoxLayout(cardForm, BoxLayout.Y_AXIS));
 
-        JPanel pnlFormHeader = new JPanel(new BorderLayout());
-        pnlFormHeader.setOpaque(false);
-
-        JLabel lblTitreForm = new JLabel("Demande de Crédit Bancaire");
+        JLabel lblTitreForm = new JLabel("Simulateur & Demande de Crédit");
         lblTitreForm.setFont(UIUtils.FONT_TITLE);
         lblTitreForm.setForeground(UIUtils.COLOR_NAVY_DARK);
+        lblTitreForm.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel lblBadgeAuto = new JLabel("✓ Profil auto-chargé");
-        lblBadgeAuto.setFont(new Font("Segoe UI", Font.BOLD, 10));
-        lblBadgeAuto.setOpaque(true);
-        lblBadgeAuto.setBackground(new Color(220, 252, 231));
-        lblBadgeAuto.setForeground(UIUtils.COLOR_SUCCESS);
-        lblBadgeAuto.setBorder(new EmptyBorder(3, 8, 3, 8));
+        JLabel lblSousTitreForm = new JLabel("Estimez vos mensualités et financez vos projets en ligne");
+        lblSousTitreForm.setFont(UIUtils.FONT_SMALL);
+        lblSousTitreForm.setForeground(UIUtils.COLOR_TEXT_MUTED);
+        lblSousTitreForm.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        pnlFormHeader.add(lblTitreForm, BorderLayout.WEST);
-        pnlFormHeader.add(lblBadgeAuto, BorderLayout.EAST);
+        // Bloc Profil Emprunteur (automatique et certifié)
+        JPanel pnlProfil = new JPanel(new GridLayout(2, 1, 3, 3));
+        pnlProfil.setBackground(new Color(248, 250, 252));
+        pnlProfil.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UIUtils.COLOR_BORDER, 1),
+                new EmptyBorder(8, 12, 8, 12)
+        ));
+        pnlProfil.setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));
+        pnlProfil.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel lblRegleInfo = new JLabel("Âge et salaire récupérés automatiquement • Mensualité max <= 30% du salaire");
-        lblRegleInfo.setFont(UIUtils.FONT_SMALL);
-        lblRegleInfo.setForeground(UIUtils.COLOR_PRIMARY);
-        lblRegleInfo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lblDemandeurNom = new JLabel("Demandeur : -");
+        lblDemandeurNom.setFont(UIUtils.FONT_BOLD);
+        lblDemandeurNom.setForeground(UIUtils.COLOR_NAVY_DARK);
 
-        tfAge = UIUtils.creerTextField(5);
-        tfSalaire = UIUtils.creerTextField(10);
-        tfMontantCredit = UIUtils.creerTextField(10);
+        lblDemandeurDetails = new JLabel("Profil certifié : -");
+        lblDemandeurDetails.setFont(UIUtils.FONT_SMALL);
+        lblDemandeurDetails.setForeground(UIUtils.COLOR_TEXT_MUTED);
+
+        pnlProfil.add(lblDemandeurNom);
+        pnlProfil.add(lblDemandeurDetails);
+
+        // Champs de simulation
+        tfMontantCredit = UIUtils.creerTextField(12);
         tfMontantCredit.setText("200000.00");
+        tfMontantCredit.setFont(new Font("Segoe UI", Font.BOLD, 14));
 
-        // Boutons de scénarios de test pour la soutenance (Accord / Refus Âge / Refus Salaire / Refus Ratio)
-        JPanel pnlScenarios = new JPanel(new GridLayout(1, 4, 6, 0));
-        pnlScenarios.setOpaque(false);
-        pnlScenarios.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
-
-        JButton btnCasValide = UIUtils.creerBouton("Mon Profil (Auto)", new Color(220, 252, 231), UIUtils.COLOR_SUCCESS);
-        btnCasValide.setFont(new Font("Segoe UI", Font.BOLD, 10));
-        btnCasValide.addActionListener(e -> {
-            Client c = BanqueClientApp.getClientConnecte();
-            if (c != null) {
-                tfAge.setText(String.valueOf(c.getAge()));
-                tfSalaire.setText(String.format(java.util.Locale.US, "%.2f", c.getSalaire()));
-            } else {
-                tfAge.setText("22");
-                tfSalaire.setText("75000.00");
-            }
-            tfMontantCredit.setText("200000.00");
+        cbObjetCredit = new JComboBox<>(new String[]{
+                "Crédit à la consommation",
+                "Équipement ménager / High-Tech",
+                "Véhicule / Automobile",
+                "Travaux et Aménagement",
+                "Financement de projet personnel"
         });
+        cbObjetCredit.setFont(UIUtils.FONT_REGULAR);
+        cbObjetCredit.setBackground(UIUtils.COLOR_WHITE);
+        cbObjetCredit.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
 
-        JButton btnCasAgeRefus = UIUtils.creerBouton("Refus Âge (80 ans)", new Color(254, 226, 226), UIUtils.COLOR_DANGER);
-        btnCasAgeRefus.setFont(new Font("Segoe UI", Font.BOLD, 10));
-        btnCasAgeRefus.addActionListener(e -> {
-            tfAge.setText("80");
-            tfSalaire.setText("75000.00");
-            tfMontantCredit.setText("200000.00");
-        });
-
-        JButton btnCasSalaireRefus = UIUtils.creerBouton("Refus Salaire (<30k)", new Color(254, 226, 226), UIUtils.COLOR_DANGER);
-        btnCasSalaireRefus.setFont(new Font("Segoe UI", Font.BOLD, 10));
-        btnCasSalaireRefus.addActionListener(e -> {
-            tfAge.setText("35");
-            tfSalaire.setText("20000.00");
-            tfMontantCredit.setText("100000.00");
-        });
-
-        JButton btnCasRatioRefus = UIUtils.creerBouton("Refus Endettement", new Color(254, 226, 226), UIUtils.COLOR_DANGER);
-        btnCasRatioRefus.setFont(new Font("Segoe UI", Font.BOLD, 10));
-        btnCasRatioRefus.addActionListener(e -> {
-            tfAge.setText("25");
-            tfSalaire.setText("45000.00");
-            tfMontantCredit.setText("2000000.00");
-        });
-
-        pnlScenarios.add(btnCasValide);
-        pnlScenarios.add(btnCasAgeRefus);
-        pnlScenarios.add(btnCasSalaireRefus);
-        pnlScenarios.add(btnCasRatioRefus);
-
-        JButton btnEvaluer = UIUtils.creerBouton("Évaluer & Simuler la Demande", UIUtils.COLOR_PRIMARY, UIUtils.COLOR_WHITE);
-        btnEvaluer.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        JButton btnEvaluer = UIUtils.creerBouton("Simuler et Déposer la Demande", UIUtils.COLOR_PRIMARY, UIUtils.COLOR_WHITE);
+        btnEvaluer.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         btnEvaluer.setAlignmentX(Component.LEFT_ALIGNMENT);
         btnEvaluer.addActionListener(e -> evaluerDemandeCredit());
 
-        cardForm.add(pnlFormHeader);
+        cardForm.add(lblTitreForm);
         cardForm.add(Box.createVerticalStrut(3));
-        cardForm.add(lblRegleInfo);
+        cardForm.add(lblSousTitreForm);
         cardForm.add(Box.createVerticalStrut(12));
 
-        cardForm.add(creerLigneForm("Âge du titulaire (ans) :", tfAge));
-        cardForm.add(Box.createVerticalStrut(6));
-        cardForm.add(creerLigneForm("Salaire mensuel (DZD) :", tfSalaire));
-        cardForm.add(Box.createVerticalStrut(6));
-        cardForm.add(creerLigneForm("Montant du crédit souhaité :", tfMontantCredit));
+        cardForm.add(pnlProfil);
         cardForm.add(Box.createVerticalStrut(10));
-        cardForm.add(pnlScenarios);
-        cardForm.add(Box.createVerticalStrut(10));
+
+        cardForm.add(creerLigneForm("Montant souhaité (DZD) * :", tfMontantCredit));
+        cardForm.add(Box.createVerticalStrut(8));
+        cardForm.add(creerLigneForm("Objet du financement :", cbObjetCredit));
+        cardForm.add(Box.createVerticalStrut(14));
         cardForm.add(btnEvaluer);
 
-        // --- DÉCISION & CONDITIONS ---
+        // --- CARTE DROITE : DÉCISION & CONDITIONS ---
         JPanel pnlResultat = UIUtils.creerCardPanel();
         pnlResultat.setLayout(new BoxLayout(pnlResultat, BoxLayout.Y_AXIS));
 
-        JLabel lblTitreRes = new JLabel("Décision & Modalités");
+        JLabel lblTitreRes = new JLabel("Décision & Modalités de Financement");
         lblTitreRes.setFont(UIUtils.FONT_TITLE);
         lblTitreRes.setForeground(UIUtils.COLOR_NAVY_DARK);
         lblTitreRes.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        lblStatutBadge = new JLabel("EN ATTENTE D'ÉVALUATION", SwingConstants.CENTER);
+        lblStatutBadge = new JLabel("EN ATTENTE DE SIMULATION", SwingConstants.CENTER);
         lblStatutBadge.setFont(UIUtils.FONT_BOLD);
         lblStatutBadge.setOpaque(true);
         lblStatutBadge.setBackground(UIUtils.COLOR_BG_LIGHT);
@@ -168,12 +143,12 @@ public class CreditPanel extends JPanel {
         lblStatutBadge.setAlignmentX(Component.LEFT_ALIGNMENT);
         lblStatutBadge.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
 
-        lblDetailDuree = creerLabelDetail("Nombre d'échéances : -");
-        lblDetailMensualite = creerLabelDetail("Montant de l'échéance : -");
-        lblDetailRatio = creerLabelDetail("Taux d'endettement sur salaire : -");
+        lblDetailDuree = creerLabelDetail("Durée de remboursement : -");
+        lblDetailMensualite = creerLabelDetail("Mensualité estimée : -");
+        lblDetailTaux = creerLabelDetail("Taux d'intérêt annuel appliqué : 5.5 %");
         lblDetailTotal = creerLabelDetail("Montant total à rembourser : -");
 
-        taMotif = new JTextArea("Saisissez vos paramètres et cliquez sur 'Évaluer' pour analyser l'éligibilité.");
+        taMotif = new JTextArea("Indiquez le montant souhaité et cliquez sur 'Simuler et Déposer la Demande' pour évaluer votre financement.");
         taMotif.setFont(UIUtils.FONT_REGULAR);
         taMotif.setLineWrap(true);
         taMotif.setWrapStyleWord(true);
@@ -191,7 +166,7 @@ public class CreditPanel extends JPanel {
         pnlResultat.add(Box.createVerticalStrut(5));
         pnlResultat.add(lblDetailMensualite);
         pnlResultat.add(Box.createVerticalStrut(5));
-        pnlResultat.add(lblDetailRatio);
+        pnlResultat.add(lblDetailTaux);
         pnlResultat.add(Box.createVerticalStrut(5));
         pnlResultat.add(lblDetailTotal);
         pnlResultat.add(Box.createVerticalStrut(8));
@@ -208,7 +183,7 @@ public class CreditPanel extends JPanel {
         JPanel pnlAmort = new JPanel(new BorderLayout());
         pnlAmort.setBackground(UIUtils.COLOR_WHITE);
 
-        String[] colsAmort = {"Mois N°", "Mensualité (DZD)", "Part Capital (DZD)", "Part Intérêt (DZD)", "Capital Restant Dû (DZD)"};
+        String[] colsAmort = {"N° Échéance", "Mensualité (DZD)", "Part Capital (DZD)", "Part Intérêt (DZD)", "Capital Restant Dû (DZD)"};
         modelAmortissement = new DefaultTableModel(colsAmort, 0) {
             @Override
             public boolean isCellEditable(int r, int c) { return false; }
@@ -223,7 +198,7 @@ public class CreditPanel extends JPanel {
         JPanel pnlHisto = new JPanel(new BorderLayout());
         pnlHisto.setBackground(UIUtils.COLOR_WHITE);
 
-        String[] colsHisto = {"ID Dossier", "Date", "Montant Demandé (DZD)", "Durée (Mois)", "Mensualité (DZD)", "Statut", "Motif"};
+        String[] colsHisto = {"N° Dossier", "Date", "Montant Demandé (DZD)", "Durée (Mois)", "Mensualité (DZD)", "Statut", "Observations"};
         modelHistorique = new DefaultTableModel(colsHisto, 0) {
             @Override
             public boolean isCellEditable(int r, int c) { return false; }
@@ -234,8 +209,8 @@ public class CreditPanel extends JPanel {
         scrollHisto.setBorder(BorderFactory.createEmptyBorder());
         pnlHisto.add(scrollHisto, BorderLayout.CENTER);
 
-        tabbedPane.addTab("Tableau d'Amortissement des Échéances", pnlAmort);
-        tabbedPane.addTab("Historique des Demandes de Crédit", pnlHisto);
+        tabbedPane.addTab("Échéancier & Tableau d'Amortissement", pnlAmort);
+        tabbedPane.addTab("Historique de vos Demandes de Prêt", pnlHisto);
 
         add(pnlHaut, BorderLayout.NORTH);
         add(tabbedPane, BorderLayout.CENTER);
@@ -243,7 +218,7 @@ public class CreditPanel extends JPanel {
         rafraichir();
     }
 
-    private JPanel creerLigneForm(String label, JTextField field) {
+    private JPanel creerLigneForm(String label, JComponent comp) {
         JPanel p = new JPanel(new BorderLayout(10, 0));
         p.setBackground(UIUtils.COLOR_WHITE);
         p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
@@ -251,11 +226,11 @@ public class CreditPanel extends JPanel {
 
         JLabel l = new JLabel(label);
         l.setFont(UIUtils.FONT_BOLD);
-        l.setPreferredSize(new Dimension(200, 30));
+        l.setPreferredSize(new Dimension(190, 30));
         l.setForeground(UIUtils.COLOR_TEXT_DARK);
 
         p.add(l, BorderLayout.WEST);
-        p.add(field, BorderLayout.CENTER);
+        p.add(comp, BorderLayout.CENTER);
         return p;
     }
 
@@ -272,39 +247,38 @@ public class CreditPanel extends JPanel {
         BanqueRemote service = BanqueClientApp.getServiceBancaire();
 
         if (client == null || service == null) {
-            JOptionPane.showMessageDialog(this, "Session client ou service RMI indisponible.", "Erreur", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Session client ou service bancaire indisponible.", "Erreur", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         try {
-            int age = Integer.parseInt(tfAge.getText().trim());
-            double salaire = Double.parseDouble(tfSalaire.getText().trim().replace(',', '.'));
             double montant = Double.parseDouble(tfMontantCredit.getText().trim().replace(',', '.'));
 
             if (montant <= 0) {
-                JOptionPane.showMessageDialog(this, "Le montant demandé doit être supérieur à zéro.", "Erreur", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Le montant demandé doit être strictement supérieur à zéro.", "Erreur", JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
-            ResultatCredit res = service.simulerEtDemanderCredit(client.getIdClient(), age, salaire, montant);
+            // Utilise automatiquement les coordonnées certifiées du profil client connecté
+            ResultatCredit res = service.simulerEtDemanderCredit(client.getIdClient(), client.getAge(), client.getSalaire(), montant);
             modelAmortissement.setRowCount(0);
 
             if (res.isAccorde()) {
-                lblStatutBadge.setText("DOSSIER ACCORDÉ (FÉLICITATIONS)");
+                lblStatutBadge.setText("DOSSIER ACCORDÉ");
                 lblStatutBadge.setBackground(UIUtils.COLOR_SUCCESS);
                 lblStatutBadge.setForeground(UIUtils.COLOR_WHITE);
 
-                lblDetailDuree.setText(String.format("Nombre d'échéances : %d mois", res.getDureeMois()));
-                lblDetailMensualite.setText(String.format("Montant de chaque échéance : %,.2f DZD / mois", res.getMensualite()));
-                lblDetailRatio.setText(String.format("Part du salaire mensuel : %.1f %% (Condition <= 30%% respectée)", res.getRatioEndettement()));
-                lblDetailTotal.setText(String.format("Total à rembourser : %,.2f DZD (Taux annuel : %.1f%%)", res.getMontantTotalRembourser(), res.getTauxAnnuel()));
+                lblDetailDuree.setText(String.format("Durée de remboursement : %d mois", res.getDureeMois()));
+                lblDetailMensualite.setText(String.format("Mensualité estimée : %,.2f DZD / mois", res.getMensualite()));
+                lblDetailTaux.setText(String.format("Taux d'intérêt annuel appliqué : %.1f %%", res.getTauxAnnuel()));
+                lblDetailTotal.setText(String.format("Montant total à rembourser : %,.2f DZD", res.getMontantTotalRembourser()));
                 taMotif.setText(res.getMotif());
 
                 // Remplissage du tableau d'amortissement
                 if (res.getAmortissements() != null) {
                     for (EcheanceAmortissement ech : res.getAmortissements()) {
                         modelAmortissement.addRow(new Object[]{
-                                "Mois " + ech.getNumeroMois(),
+                                "Échéance " + ech.getNumeroMois(),
                                 String.format("%,.2f", ech.getMensualite()),
                                 String.format("%,.2f", ech.getPartCapital()),
                                 String.format("%,.2f", ech.getPartInteret()),
@@ -313,40 +287,39 @@ public class CreditPanel extends JPanel {
                     }
                 }
 
-                tabbedPane.setSelectedIndex(0); // Basculer sur le tableau d'amortissement
+                tabbedPane.setSelectedIndex(0);
 
                 JOptionPane.showMessageDialog(this,
-                        "Votre demande de crédit a été ACCORDÉE !\n\n" +
-                        "- Montant : " + String.format("%,.2f DZD\n", res.getMontantDemande()) +
-                        "- Durée : " + res.getDureeMois() + " mois\n" +
-                        "- Mensualité : " + String.format("%,.2f DZD / mois\n", res.getMensualite()) +
-                        "- Taux d'endettement : " + String.format("%.1f %%\n", res.getRatioEndettement()) +
-                        "Consultez le tableau d'amortissement ci-dessous pour le calendrier des échéances.",
+                        "Félicitations ! Votre demande de crédit a été ACCORDÉE.\n\n" +
+                        "• Montant accordé : " + String.format("%,.2f DZD\n", res.getMontantDemande()) +
+                        "• Durée : " + res.getDureeMois() + " mois\n" +
+                        "• Mensualité : " + String.format("%,.2f DZD / mois\n", res.getMensualite()) +
+                        "• Taux appliqué : " + String.format("%.1f %%\n\n", res.getTauxAnnuel()) +
+                        "L'échéancier détaillé est consultable ci-dessous.",
                         "Crédit Accordé",
                         JOptionPane.INFORMATION_MESSAGE);
 
             } else {
-                lblStatutBadge.setText("DEMANDE REFUSÉE");
+                lblStatutBadge.setText("DEMANDE NON ÉLIGIBLE");
                 lblStatutBadge.setBackground(UIUtils.COLOR_DANGER);
                 lblStatutBadge.setForeground(UIUtils.COLOR_WHITE);
 
-                lblDetailDuree.setText("Nombre d'échéances : Non applicable");
-                lblDetailMensualite.setText("Montant de l'échéance : Non applicable");
-                lblDetailRatio.setText("Ratio sur salaire : Dépasse la limite autorisée de 30%");
+                lblDetailDuree.setText("Durée : Non applicable");
+                lblDetailMensualite.setText("Mensualité : Non applicable");
                 lblDetailTotal.setText("Total à rembourser : Non applicable");
                 taMotif.setText(res.getMotif());
 
                 JOptionPane.showMessageDialog(this,
-                        "Votre demande de crédit a été REFUSÉE.\n\n" +
-                        "Motif explicite du refus :\n" + res.getMotif(),
-                        "Demande Refusée",
+                        "Votre demande de prêt ne peut pas être accordée.\n\n" +
+                        "Motif : " + res.getMotif(),
+                        "Décision de Financement",
                         JOptionPane.WARNING_MESSAGE);
             }
 
             rafraichirHistorique();
 
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Veuillez renseigner des valeurs numériques valides.", "Format Invalide", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Veuillez renseigner un montant numérique valide.", "Montant Invalide", JOptionPane.ERROR_MESSAGE);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Erreur lors du traitement : " + e.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
         }
@@ -380,8 +353,8 @@ public class CreditPanel extends JPanel {
     public void rafraichir() {
         Client client = BanqueClientApp.getClientConnecte();
         if (client != null) {
-            tfAge.setText(String.valueOf(client.getAge()));
-            tfSalaire.setText(String.format(java.util.Locale.US, "%.2f", client.getSalaire()));
+            lblDemandeurNom.setText("Demandeur : " + client.getNomComplet() + " (Profil certifié)");
+            lblDemandeurDetails.setText("Âge : " + client.getAge() + " ans   •   Salaire certifié : " + String.format("%,.2f DZD", client.getSalaire()));
         }
         rafraichirHistorique();
     }

@@ -73,22 +73,13 @@ public class RegisterView extends JPanel {
         lblMessage.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         // Boutons d'action
-        JPanel pnlActions = new JPanel(new GridLayout(1, 2, 10, 0));
-        pnlActions.setOpaque(false);
-        pnlActions.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-
-        JButton btnExemple = UIUtils.creerBouton("Exemple Automatique", new Color(241, 245, 249), UIUtils.COLOR_TEXT_DARK);
-        btnExemple.setFont(UIUtils.FONT_SMALL);
-        btnExemple.addActionListener(e -> remplirChampsExemple());
-
-        JButton btnValider = UIUtils.creerBouton("Créer et Enregistrer", UIUtils.COLOR_PRIMARY, UIUtils.COLOR_WHITE);
+        JButton btnValider = UIUtils.creerBouton("Créer mon Compte TrustPay", UIUtils.COLOR_PRIMARY, UIUtils.COLOR_WHITE);
+        btnValider.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        btnValider.setAlignmentX(Component.CENTER_ALIGNMENT);
         btnValider.addActionListener(e -> validerInscription());
 
-        pnlActions.add(btnExemple);
-        pnlActions.add(btnValider);
-
         JButton btnRetour = UIUtils.creerBouton("Retour à la connexion", UIUtils.COLOR_BG_LIGHT, UIUtils.COLOR_TEXT_MUTED);
-        btnRetour.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        btnRetour.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         btnRetour.setAlignmentX(Component.CENTER_ALIGNMENT);
         btnRetour.addActionListener(e -> BanqueClientApp.afficherVueConnexion());
 
@@ -108,25 +99,13 @@ public class RegisterView extends JPanel {
         card.add(Box.createVerticalStrut(10));
 
         card.add(lblMessage);
-        card.add(Box.createVerticalStrut(10));
+        card.add(Box.createVerticalStrut(12));
 
-        card.add(pnlActions);
+        card.add(btnValider);
         card.add(Box.createVerticalStrut(8));
         card.add(btnRetour);
 
         add(card);
-    }
-
-    private void remplirChampsExemple() {
-        int randomSuffix = 100 + (int)(Math.random() * 899);
-        tfNom.setText("Benziane");
-        tfPrenom.setText("Ryad");
-        tfAge.setText("24");
-        tfSalaire.setText("82000.00");
-        tfEmail.setText("ryad" + randomSuffix + "@trustpay.dz");
-        tfPassword.setText("password123");
-        lblMessage.setText("Champs pré-remplis pour test rapide.");
-        lblMessage.setForeground(UIUtils.COLOR_PRIMARY);
     }
 
     private JPanel creerChamp(String label, JComponent field) {
